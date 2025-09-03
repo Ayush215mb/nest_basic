@@ -7,9 +7,11 @@ import {
   Patch,
   Post,
   Query,
+  ParseIntPipe, // this transforms numeric string to type number
 } from '@nestjs/common';
 import { UsersService } from './users.service';
-
+import { CreateUserDto } from './dto/create.user';
+import { UpdateUserDto } from './dto/update.user';
 //  /users
 // decorators are predefined functions with prefix @
 @Controller('users')
@@ -17,7 +19,7 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   /**
-   * all the routes we are going to create here
+    all the routes we are going to create here
     GET  /users
     GET  /users/:id
     POST /users
@@ -40,8 +42,8 @@ export class UsersController {
   // GET  /users/:id
   @Get(':id')
   // we need the id as a parameter so we use @param
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.findOne(id);
   }
   /**
    the order how we define the routes are important
@@ -54,11 +56,7 @@ export class UsersController {
   //we need the data from the body so we @body
   create(
     @Body()
-    user: {
-      name: string;
-      email: string;
-      role: 'INTERN' | 'ENGINEER' | 'ADMIN';
-    },
+    user: CreateUserDto,
   ) {
     return this.usersService.create(user);
   }
@@ -67,19 +65,15 @@ export class UsersController {
   @Patch(':id')
   //we will take id as a parameter and the info which we have to update from the body
   Update(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body()
-    userUpdate: {
-      name?: string;
-      email?: string;
-      role?: 'INTERN' | 'ENGINEER' | 'ADMIN';
-    },
+    userUpdate: UpdateUserDto,
   ) {
-    return this.usersService.update(+id, userUpdate);
+    return this.usersService.update(id, userUpdate);
   }
 
   @Delete(':id')
-  Delete(@Param('id') id: string) {
-    return this.usersService.delete(+id);
+  Delete(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.delete(id);
   }
 }
