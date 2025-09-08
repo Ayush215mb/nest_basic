@@ -8,6 +8,7 @@ import {
   Post,
   Query,
   ParseIntPipe, // this transforms numeric string to type number
+  ValidationPipe,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create.user';
@@ -55,7 +56,7 @@ export class UsersController {
   @Post()
   //we need the data from the body so we @body
   create(
-    @Body()
+    @Body(ValidationPipe)
     user: CreateUserDto,
   ) {
     return this.usersService.create(user);
@@ -66,7 +67,7 @@ export class UsersController {
   //we will take id as a parameter and the info which we have to update from the body
   Update(
     @Param('id', ParseIntPipe) id: number,
-    @Body()
+    @Body(ValidationPipe)
     userUpdate: UpdateUserDto,
   ) {
     return this.usersService.update(id, userUpdate);

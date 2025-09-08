@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create.user';
 import { UpdateUserDto } from './dto/update.user';
+import { DatabaseService } from 'src/database/database.service';
+
 @Injectable()
 export class UsersService {
   private users = [
@@ -35,10 +37,14 @@ export class UsersService {
       role: 'INTERN',
     },
   ];
+  constructor(private readonly db: DatabaseService) {}
 
   findAll(role?: 'INTERN' | 'ENGINEER' | 'ADMIN') {
     if (role) {
-      return this.users.filter((user) => user.role === role);
+      const rolesArray = this.users.filter((user) => user.role === role);
+      if (rolesArray.length === 0)
+        throw new NotFoundException('User role not found');
+      return rolesArray;
     }
 
     return this.users;
@@ -46,10 +52,11 @@ export class UsersService {
 
   findOne(id: number) {
     const user = this.users.find((user) => user.id === id);
+    if (!user) throw new NotFoundException('User not found');
     return user;
   }
 
-  create(user: CreateUserDto) {
+  async create(user: CreateUserDto) {
     const userByHighestId = [...this.users].sort((a, b) => b.id - a.id);
 
     const newUser = {
@@ -57,7 +64,7 @@ export class UsersService {
       ...user,
     };
 
-    this.users.push(newUser);
+    await this.db.prisma.employee.create({ data: user });
     return newUser;
   }
 
